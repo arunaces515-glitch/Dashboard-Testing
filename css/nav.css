@@ -1,0 +1,114 @@
+/* ==========================================================================
+   NAV — sticky desktop sidebar (expand/collapse) + sticky mobile bottom nav.
+   Bottom nav base rules live in css/components.css (.bottom-nav); this file
+   covers the sidebar plus mobile sizing overrides.
+   ========================================================================== */
+
+.app-sidebar {
+  position: fixed;
+  top: 0;
+  height: 100vh;
+  width: 220px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-3);
+  transition: width var(--dur-base) var(--ease-out);
+  z-index: var(--z-nav);
+}
+
+.app-sidebar.is-collapsed { width: 88px; }
+
+.app-sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  color: var(--accent-primary);
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+.app-sidebar__brand .material-symbols-rounded { font-size: 28px; }
+
+.app-sidebar__items {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  flex: 1;
+  overflow-y: auto;
+}
+
+.app-sidebar__item {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+}
+
+.app-sidebar__item .material-symbols-rounded {
+  font-size: 22px;
+  flex-shrink: 0;
+  
+}
+
+.app-sidebar__item:hover {
+  color: var(--accent-primary);
+  background: color-mix(in srgb, var(--accent-primary) 6%, transparent);
+}
+.app-sidebar__item:active {
+  background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+}
+
+.app-sidebar__label {
+  font-size: var(--fs-body);
+  font-family: var(--font-body);
+  opacity: 1;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.app-sidebar.is-collapsed .app-sidebar__label { opacity: 0; width: 0; }
+.app-sidebar.is-collapsed .app-sidebar__item { justify-content: center; padding: 0; }
+.app-sidebar.is-collapsed .app-sidebar__brand { justify-content: center; padding: var(--space-2); }
+
+.app-sidebar__item[aria-current="page"],
+.app-sidebar__item[aria-current="page"]:hover {
+  box-shadow: none;
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
+}
+
+.app-sidebar__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-divider);
+}
+
+@media (max-width: 1023px) {
+  .app-sidebar { display: none; }
+}
+
+/* ---- Mobile bottom nav: sticky, icon-only, larger ---- */
+@media (max-width: 1023px) {
+  .bottom-nav__item {
+    padding: var(--space-3) var(--space-4);
+    border-radius: 45px;
+  }
+  .bottom-nav__item .material-symbols-rounded {
+    font-size: 26px;
+  }
+}

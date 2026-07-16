@@ -1,0 +1,138 @@
+/* ==========================================================================
+   SETTINGS PAGE
+   ========================================================================== */
+
+.settings-section { margin-bottom: var(--space-5); }
+.settings-section h2 { margin-bottom: var(--space-3); }
+
+.setting-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-4) var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  border-bottom: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+  transition: background var(--dur-fast) var(--ease-out);
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-row:hover { background: var(--color-surface-sunken); }
+.setting-row__label { font-weight: 600; font-size: var(--fs-body); }
+.setting-row__desc { font-size: var(--fs-caption); color: var(--text-muted); margin-top: 2px; }
+.setting-row__value { color: var(--text-muted); font-size: var(--fs-caption); display: flex; align-items: center; gap: var(--space-2); }
+
+.setting-row__left { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.setting-row__icon {
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-surface-sunken); box-shadow: var(--nm-inset-sm);
+  color: var(--text-secondary); font-size: 1.15rem;
+}
+
+/* ---- iOS-style toggle switch (also defined in ledger.css; repeated here
+     since this page does not load ledger.css) ---- */
+.switch {
+  width: 46px; height: 26px; border-radius: var(--radius-pill);
+  background: var(--shadow-dark);
+  position: relative;
+  flex-shrink: 0;
+  transition: background var(--dur-base) var(--ease-out);
+}
+.switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.switch[aria-checked="true"] { background: var(--accent-primary); }
+.switch[aria-checked="true"]::after { transform: translateX(20px); }
+
+.theme-pill-row { display: flex; gap: var(--space-2); }
+.theme-pill {
+  padding: var(--space-2) var(--space-4); border-radius: var(--radius-pill);
+  font-size: var(--fs-caption); font-weight: 600; color: var(--text-muted);
+  background: var(--color-surface-sunken); box-shadow: var(--nm-inset-sm);
+}
+.theme-pill[aria-pressed="true"] { background: var(--color-surface); box-shadow: var(--nm-raised-sm); color: var(--accent-primary); }
+
+.status-dot {
+  width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0;
+  box-shadow: 0 0 0 3px transparent;
+}
+.status-dot--online { background: var(--accent-success); box-shadow: 0 0 0 3px rgba(47,191,113,0.18); }
+.status-dot--offline { background: var(--accent-danger); box-shadow: 0 0 0 3px rgba(255,92,92,0.18); }
+
+.danger-row .setting-row__label { color: var(--accent-danger); }
+
+/* ---- Setup wizard ---- */
+.wizard-steps {
+  display: flex; align-items: center; gap: 6px; margin-bottom: var(--space-5);
+}
+.wizard-step-dot {
+  flex: 1; height: 4px; border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken); box-shadow: var(--nm-inset-sm);
+}
+.wizard-step-dot.is-active,
+.wizard-step-dot.is-done { background: var(--accent-primary); box-shadow: none; }
+
+.dropzone {
+  border: 2px dashed var(--shadow-dark);
+  border-radius: var(--radius-lg);
+  padding: var(--space-7) var(--space-5);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+.dropzone:hover, .dropzone.is-dragover { border-color: var(--accent-primary); }
+.dropzone__icon { font-size: 2.2rem; margin-bottom: var(--space-3); }
+
+.checklist { list-style: none; display: flex; flex-direction: column; gap: var(--space-2); margin-top: var(--space-4); }
+.checklist li { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-caption); color: var(--text-secondary); }
+
+.validation-table { width: 100%; font-size: var(--fs-caption); border-collapse: collapse; margin-top: var(--space-3); }
+.validation-table th { text-align: left; color: var(--text-muted); padding: var(--space-2); border-bottom: 1px solid rgba(30,34,51,0.08); }
+.validation-table td { padding: var(--space-2); border-bottom: 1px solid rgba(30,34,51,0.05); }
+.validation-badge { font-size: var(--fs-micro); font-weight: 700; padding: 2px 8px; border-radius: var(--radius-pill); }
+.validation-badge--ok { background: rgba(47,191,113,0.12); color: var(--accent-success); }
+.validation-badge--warn { background: rgba(245,166,35,0.12); color: var(--accent-warning); }
+.validation-badge--error { background: rgba(255,92,92,0.12); color: var(--accent-danger); }
+
+.progress-track {
+  width: 100%; height: 10px; border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken); box-shadow: var(--nm-inset-sm);
+  overflow: hidden; margin: var(--space-4) 0;
+}
+.progress-fill { height: 100%; background: var(--accent-primary); border-radius: var(--radius-pill); transition: width var(--dur-base) var(--ease-out); }
+
+.summary-stat-row { display: flex; justify-content: space-between; padding: var(--space-2) 0; font-size: var(--fs-body); }
+.summary-stat-row strong { font-family: var(--font-display); }
+/* ==========================================================================
+   MOBILE POLISH
+   ========================================================================== */
+@media (max-width: 480px) {
+  .setting-row { gap: var(--space-2); }
+  .setting-row:has(> button.btn),
+  .setting-row:has(> label.btn),
+  .setting-row:has(.theme-pill-row) {
+    flex-wrap: wrap;
+  }
+  .setting-row > button.btn,
+  .setting-row > label.btn {
+    width: 100%;
+  }
+  .theme-pill-row { flex-wrap: wrap; width: 100%; }
+  .theme-pill { flex: 1 1 auto; text-align: center; }
+  #importRow > div,
+  #restoreRow > div,
+  #rebuildRow > div,
+  #resetRow > div { flex-basis: 100%; }
+  .setting-row__actions { flex-wrap: wrap; width: 100%; }
+  .setting-row__actions .btn { flex: 1 1 auto; }
+  .action-row { flex-direction: column-reverse; }
+  .action-row .btn { width: 100%; }
+}
+
+.validation-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+@media (max-width: 380px) {
+  .wizard-steps { gap: 4px; }
+  .dropzone { padding: var(--space-6) var(--space-3); }
+}

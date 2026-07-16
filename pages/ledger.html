@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<script>(function(){var t=localStorage.getItem("financeos_theme");if(t&&t!=="light")document.documentElement.setAttribute("data-theme",t);})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Ledger — My Finance</title>
+<link rel="stylesheet" href="../css/variables.css" />
+<link rel="stylesheet" href="../css/base.css" />
+<link rel="stylesheet" href="../css/components.css" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+<link rel="stylesheet" href="../css/nav.css" />
+<link rel="stylesheet" href="../css/ledger.css" />
+</head>
+<body>
+<div class="app-shell">
+  <main class="app-main">
+    <div class="container-centered ledger-page" style="max-width:1280px">
+
+      <div class="ledger-sticky-top">
+      <!-- Header -->
+      <div class="page-header ledger-page-header">
+        <div>
+          <div class="section-header__title"><span class="section-header__bar"></span>Ledger</div>
+          <p class="ledger-page-header__sub" id="ledgerDateLabel"></p>
+        </div>
+        <div class="ledger-page-header__actions">
+          <button class="btn--icon lv-icon-btn" id="globalVisibilityBtn" aria-pressed="false" aria-label="Show or hide all amounts" title="Show/hide all amounts">
+            <span class="material-symbols-rounded" id="globalVisibilityIcon">visibility</span>
+          </button>
+          <button class="btn--neutral btn" id="syncAllBtn"><span class="material-symbols-rounded" style="font-size:1.1em;vertical-align:-2px">sync</span> Sync</button>
+        </div>
+      </div>
+
+      <!-- SECTION 1 — Top Summary: single global visibility control covers all five tiles -->
+      <div class="ledger-summary">
+        <div class="ledger-summary__item" data-card="cash">
+          <div class="ledger-summary__top">
+            <div class="ledger-summary__icon"><span class="material-symbols-rounded">payments</span></div>
+          </div>
+          <div class="ledger-summary__label"><span class="ledger-summary__dot ledger-summary__dot--cash"></span>Cash</div>
+          <div class="ledger-summary__top">
+            <div class="ledger-summary__value numeric" id="sumCash">₹0</div>
+            <button class="ledger-summary__view" data-view="cash" aria-label="Cash details"><span class="material-symbols-rounded">chevron_right</span></button>
+          </div>
+          <div class="ledger-summary__trend" id="trendCash"></div>
+        </div>
+        <div class="ledger-summary__item" data-card="hdfc">
+          <div class="ledger-summary__top">
+            <div class="ledger-summary__icon"><span class="material-symbols-rounded">account_balance</span></div>
+          </div>
+          <div class="ledger-summary__label"><span class="ledger-summary__dot ledger-summary__dot--hdfc"></span>HDFC</div>
+          <div class="ledger-summary__top">
+            <div class="ledger-summary__value numeric" id="sumHdfc">₹0</div>
+            <button class="ledger-summary__view" data-view="hdfc" aria-label="HDFC details"><span class="material-symbols-rounded">chevron_right</span></button>
+          </div>
+          <div class="ledger-summary__trend" id="trendHdfc"></div>
+        </div>
+        <div class="ledger-summary__item" data-card="ind">
+          <div class="ledger-summary__top">
+            <div class="ledger-summary__icon"><span class="material-symbols-rounded">account_balance</span></div>
+          </div>
+          <div class="ledger-summary__label"><span class="ledger-summary__dot ledger-summary__dot--ind"></span>IND</div>
+          <div class="ledger-summary__top">
+            <div class="ledger-summary__value numeric" id="sumInd">₹0</div>
+            <button class="ledger-summary__view" data-view="ind" aria-label="IND details"><span class="material-symbols-rounded">chevron_right</span></button>
+          </div>
+          <div class="ledger-summary__trend" id="trendInd"></div>
+        </div>
+        <div class="ledger-summary__item" data-card="wallet">
+          <div class="ledger-summary__top">
+            <div class="ledger-summary__icon"><span class="material-symbols-rounded">account_balance_wallet</span></div>
+          </div>
+          <div class="ledger-summary__label"><span class="ledger-summary__dot ledger-summary__dot--wallet"></span>Wallet</div>
+          <div class="ledger-summary__top">
+            <div>
+              <div class="ledger-summary__value numeric" id="sumWallet">₹0</div>
+              <div class="ledger-summary__sub" id="sumWalletUpdated"></div>
+            </div>
+            <button class="ledger-summary__view" data-view="wallet" aria-label="Wallet details"><span class="material-symbols-rounded">chevron_right</span></button>
+          </div>
+          <div class="ledger-summary__trend" id="trendWallet"></div>
+        </div>
+        <div class="ledger-summary__item ledger-summary__item--total" data-card="total">
+          <div class="ledger-summary__top">
+            <div class="ledger-summary__icon"><span class="material-symbols-rounded">summarize</span></div>
+          </div>
+          <div class="ledger-summary__label">Total</div>
+          <div class="ledger-summary__top">
+            <div class="ledger-summary__value numeric" id="sumTotal">₹0</div>
+            <button class="ledger-summary__view ledger-summary__view--onTotal" data-view="total" aria-label="Total details"><span class="material-symbols-rounded">chevron_right</span></button>
+          </div>
+          <div class="ledger-summary__trend" id="trendTotal"></div>
+        </div>
+      </div>
+      </div>
+
+      <!-- Main workspace grid -->
+      <div class="ledger-grid">
+
+        <!-- SECTION 2 — Cash & Bank Workspace (merged Cash Counter + Wallet total + Banks + Total) -->
+        <section class="expandable ledger-card ledger-workspace" id="cashWorkspaceSection">
+          <button class="expandable__header ledger-accordion__header">
+            <span class="ledger-accordion__title"><span class="material-symbols-rounded ledger-accordion__icon">account_balance</span>Cash &amp; Bank Workspace</span>
+            <span class="expandable__chevron material-symbols-rounded">expand_more</span>
+          </button>
+          <div class="expandable__body">
+            <div class="expandable__content">
+              <p class="ledger-card__subtitle" style="margin-bottom:var(--space-4)">Update today's balances in one place</p>
+
+              <p class="unsaved-warning" id="cashCounterWarning" hidden>⚠ You've changed the note count but haven't saved yet.</p>
+
+              <div class="workspace-rows">
+
+              <!-- Cash -->
+              <div class="workspace-row" data-row="cash">
+                <div class="workspace-row__icon workspace-row__icon--cash"><span class="material-symbols-rounded">payments</span></div>
+                <div class="workspace-row__info">
+                  <div class="workspace-row__label">Cash</div>
+                  <div class="workspace-row__value numeric" id="wsCashValue">₹0</div>
+                </div>
+                <div class="workspace-row__actions">
+                  <button type="button" class="quick-chip quick-chip--outline" id="toggleDenomBtn">Hide Notes</button>
+                </div>
+              </div>
+
+              <!-- HDFC -->
+              <div class="workspace-row" data-row="hdfc">
+                <div class="workspace-row__icon workspace-row__icon--hdfc"><span class="material-symbols-rounded">account_balance</span></div>
+                <div class="workspace-row__info">
+                  <div class="workspace-row__label">HDFC Bank</div>
+                  <div class="ws-stepper">
+                    <button type="button" data-ws-step="hdfc" data-ws-dir="-1" aria-label="Decrease HDFC by 100">−</button>
+                    <input class="workspace-row__input numeric" id="wsHdfcInput" type="number" inputmode="decimal" aria-label="HDFC balance" />
+                    <button type="button" data-ws-step="hdfc" data-ws-dir="1" aria-label="Increase HDFC by 100">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Indian Bank -->
+              <div class="workspace-row" data-row="ind">
+                <div class="workspace-row__icon workspace-row__icon--ind"><span class="material-symbols-rounded">account_balance</span></div>
+                <div class="workspace-row__info">
+                  <div class="workspace-row__label">Indian Bank</div>
+                  <div class="ws-stepper">
+                    <button type="button" data-ws-step="ind" data-ws-dir="-1" aria-label="Decrease Indian Bank by 100">−</button>
+                    <input class="workspace-row__input numeric" id="wsIndInput" type="number" inputmode="decimal" aria-label="Indian Bank balance" />
+                    <button type="button" data-ws-step="ind" data-ws-dir="1" aria-label="Increase Indian Bank by 100">+</button>
+                  </div>
+                </div>
+              </div>
+              </div>
+
+              <!-- Denomination counter — full-width, outside the 2-col grid above -->
+              <div class="denom-panel" id="denomPanel">
+                <div class="denom-grid" id="denomGrid"></div>
+                <div class="denom-total-bar">
+                  <span>Note Count Total</span>
+                  <span class="numeric" id="denomTotal">₹0</span>
+                </div>
+                <div class="action-row">
+                  <button class="btn btn--neutral" id="resetCounterBtn">Reset Notes</button>
+                  <button class="btn btn--primary" id="saveCounterBtn">Save Note Count</button>
+                </div>
+              </div>
+
+              <div class="workspace-wallets">
+                <div class="workspace-wallets__label">
+                  <span class="material-symbols-rounded">account_balance_wallet</span>Wallets
+                </div>
+                <div class="wallet-list" id="walletList">
+                  <div class="skeleton" style="height:56px"></div>
+                </div>
+                <p class="wallet-last-edited" id="lastEditedWallet"></p>
+                <div class="action-row">
+                  <button class="btn btn--neutral btn--block" id="saveWalletsBtn">Save Wallets</button>
+                </div>
+              </div>
+
+              <div class="workspace-footer">
+                <div class="workspace-footer__cell">
+                  <span>Total Balance</span>
+                  <span class="numeric" id="wsTotal">₹0</span>
+                </div>
+                <div class="workspace-footer__cell">
+                  <span>Difference</span>
+                  <span class="numeric" id="wsDiff">₹0</span>
+                </div>
+                <div class="workspace-footer__cell">
+                  <span>Last Updated</span>
+                  <span id="wsLastUpdated">—</span>
+                </div>
+              </div>
+
+              <div class="action-row workspace-action-row">
+                <button class="btn btn--neutral" id="workspaceResetBtn">Reset</button>
+                <button class="btn btn--primary" id="workspaceSaveBtn">Save to Ledger</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5 — Ledger History -->
+        <section class="expandable ledger-card ledger-history-card" id="ledgerHistorySection">
+          <button class="expandable__header ledger-accordion__header">
+            <span class="ledger-accordion__title"><span class="material-symbols-rounded ledger-accordion__icon">history</span>Ledger History</span>
+            <span class="expandable__chevron material-symbols-rounded">expand_more</span>
+          </button>
+          <div class="expandable__body">
+            <div class="expandable__content">
+              <p class="ledger-card__subtitle" style="margin-bottom:var(--space-4)" id="historySubtitle">Entries for the selected month</p>
+
+              <div class="ledger-history-toolbar">
+                <input class="field__control ledger-history-search" id="historySearchInput" type="text" placeholder="Search by date (e.g. 2026-03-15)" />
+                <select class="field__control" id="historyMonthFilter" style="max-width:170px"></select>
+              </div>
+
+              <div class="ledger-history-scroll" id="ledgerHistoryScroll">
+                <table class="ledger-history-table" id="ledgerHistoryTable">
+                  <thead>
+                    <tr><th>Date</th><th>Cash</th><th>HDFC</th><th>IND</th><th>Wallet</th><th>Total</th><th>Profit</th><th>Status</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody id="ledgerHistoryBody">
+                    <tr><td colspan="9"><div class="skeleton" style="height:20px"></div></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3 — Update / Cross Check (visually secondary, collapsed by default) -->
+        <section class="expandable ledger-card" id="updateLedgerSection">
+          <button class="expandable__header ledger-accordion__header">
+            <span class="ledger-accordion__title"><span class="material-symbols-rounded ledger-accordion__icon">fact_check</span>Update / Cross Check</span>
+            <span class="expandable__chevron material-symbols-rounded">expand_more</span>
+          </button>
+          <div class="expandable__body">
+            <div class="expandable__content ledger-accordion__scroll">
+              <p class="ledger-card__subtitle" style="margin-bottom:var(--space-4)">Used for manual correction or cross checking only</p>
+
+              <div class="entry-preview" id="entryPreview">
+                <div class="entry-preview__cell"><span>Cash</span><span class="numeric" id="previewCash">₹0</span></div>
+                <div class="entry-preview__cell"><span>HDFC</span><span class="numeric" id="previewHdfc">₹0</span></div>
+                <div class="entry-preview__cell"><span>IND</span><span class="numeric" id="previewInd">₹0</span></div>
+                <div class="entry-preview__cell"><span>Wallet</span><span class="numeric" id="previewWallet">₹0</span></div>
+                <div class="entry-preview__cell"><span>Total</span><span class="numeric" id="previewTotal">₹0</span></div>
+              </div>
+
+              <div class="field" style="margin-bottom:var(--space-4)">
+                <label class="field__label" for="ledgerDateInput">Date</label>
+                <input class="field__control" id="ledgerDateInput" type="date" />
+              </div>
+
+              <div class="holiday-toggle">
+                <div>
+                  <div style="font-weight:600">Holiday</div>
+                  <div style="font-size:var(--fs-micro);color:var(--text-muted)" id="holidayNote">Auto-detected</div>
+                </div>
+                <button class="switch" id="holidayToggle" role="switch" aria-checked="false"></button>
+              </div>
+
+              <p id="ledgerEntryStatus" style="font-size:var(--fs-caption);color:var(--text-muted);margin-bottom:var(--space-4)"></p>
+
+              <div id="ledgerEditFields">
+                <div class="field" style="margin-bottom:var(--space-3)">
+                  <label class="field__label">Cash</label>
+                  <input class="field__control numeric" id="editCash" type="number" inputmode="decimal" value="0" />
+                </div>
+                <div class="field" style="margin-bottom:var(--space-3)">
+                  <label class="field__label">HDFC</label>
+                  <input class="field__control numeric" id="editHdfc" type="number" inputmode="decimal" value="0" />
+                </div>
+                <div class="field" style="margin-bottom:var(--space-3)">
+                  <label class="field__label">IND</label>
+                  <input class="field__control numeric" id="editInd" type="number" inputmode="decimal" value="0" />
+                </div>
+                <div class="field" style="margin-bottom:var(--space-4)">
+                  <label class="field__label">Wallet</label>
+                  <input class="field__control numeric" id="editWallet" type="number" inputmode="decimal" value="0" />
+                </div>
+                <div class="action-row">
+                  <button class="btn btn--neutral" id="syncDraftBtn"><span class="material-symbols-rounded" style="font-size:1.1em;vertical-align:-2px">sync</span> Sync Wallet + Cash</button>
+                  <button class="btn btn--primary" id="saveLedgerBtn">Save</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<!-- Confirm overwrite popup -->
+<div class="popup-overlay" id="confirmOverwriteOverlay">
+  <div class="popup-sheet">
+    <div class="popup-handle"></div>
+    <h3 style="margin-bottom:var(--space-2)">Update Existing?</h3>
+    <p style="color:var(--text-muted);font-size:var(--fs-body);margin-bottom:var(--space-5)" id="overwriteMsg"></p>
+    <div class="action-row">
+      <button class="btn btn--neutral" id="cancelOverwriteBtn">Cancel</button>
+      <button class="btn btn--primary" id="confirmOverwriteBtn">Update</button>
+    </div>
+  </div>
+</div>
+
+<!-- Summary card details popup (Cash / HDFC / IND / Wallet / Total) -->
+<div class="popup-overlay" id="summaryDetailOverlay">
+  <div class="popup-sheet">
+    <div class="popup-handle"></div>
+    <h3 style="margin-bottom:var(--space-2)" id="summaryDetailTitle">Details</h3>
+    <p style="color:var(--text-muted);font-size:var(--fs-caption)" id="summaryDetailUpdated"></p>
+    <div class="ledger-detail-list" id="summaryDetailBody"></div>
+    <div class="action-row">
+      <button class="btn btn--primary btn--block" id="closeSummaryDetailBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="../js/ledger.js"></script>
+</body>
+</html>

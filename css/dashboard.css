@@ -1,0 +1,635 @@
+/* ==========================================================================
+   DASHBOARD PAGE
+   ========================================================================== */
+
+.dashboard-page {
+  position: relative;
+  background:
+    radial-gradient(480px 320px at 8% -6%, color-mix(in srgb, var(--accent-primary) 7%, transparent), transparent 70%),
+    radial-gradient(520px 360px at 96% 12%, color-mix(in srgb, var(--accent-info, var(--accent-primary)) 6%, transparent), transparent 70%);
+  background-repeat: no-repeat;
+}
+
+.page-header__subtitle { margin-top: 2px; font-size: var(--fs-caption); color: var(--text-muted); }
+
+.month-selector {
+  position: sticky; top: var(--space-3); z-index: var(--z-sticky);
+  margin-bottom: var(--space-5);
+  display: flex; align-items: center; gap: var(--space-2);
+  width: fit-content; padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface) 88%, white 12%);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+  border: 1px solid color-mix(in srgb, white 40%, transparent);
+  backdrop-filter: blur(10px);
+}
+.month-selector__icon { font-size: 18px; color: var(--accent-primary); }
+.month-selector button:not([disabled]):hover { color: var(--accent-primary); }
+.month-selector button, .month-selector__clear { transition: color .15s ease, transform .15s ease; }
+.month-selector__clear:hover { transform: translateY(-1px); }
+
+#ownerFilter {
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface) 88%, white 12%);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+  border: 1px solid color-mix(in srgb, white 40%, transparent);
+  padding: var(--space-2) var(--space-4);
+  font-weight: 600;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+@media (min-width: 768px) { .stat-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1200px) { .stat-grid { grid-template-columns: repeat(5, 1fr); } }
+
+.stat-card__trend { font-size: var(--fs-micro); font-weight: 700; margin-top: 2px; }
+.stat-card__trend--up { color: var(--accent-success); }
+.stat-card__trend--down { color: var(--accent-danger); }
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+@media (min-width: 900px) { .chart-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1200px) { .chart-grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1200px) { .chart-card--lg { grid-column: span 2; } }
+
+.chart-card {
+  padding: var(--space-4);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--color-surface) 92%, white 8%);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+  border: 1px solid color-mix(in srgb, white 35%, transparent);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.chart-card h3 { margin-bottom: 2px; }
+.chart-card__desc { font-size: var(--fs-micro); color: var(--text-muted); margin-bottom: var(--space-3); }
+.chart-card canvas { max-height: 220px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .chart-card:hover, .kpi-card:hover, .insight-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(15, 23, 42, .12);
+  }
+}
+
+.insight-list { list-style: none; display: flex; flex-direction: column; gap: var(--space-3); }
+.insight-item {
+  display: flex; align-items: flex-start; gap: var(--space-3);
+  font-size: var(--fs-body);
+}
+.insight-item__icon {
+  width: 32px; height: 32px; border-radius: var(--radius-md);
+  background: var(--color-surface-sunken); box-shadow: var(--nm-inset-sm);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+
+/* Monthly Insights — visual cards */
+.insight-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+@media (min-width: 640px) { .insight-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .insight-grid { grid-template-columns: repeat(3, 1fr); } }
+
+.insight-card {
+  background: var(--color-surface-sunken);
+  box-shadow: var(--nm-inset-sm);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex; flex-direction: column; gap: var(--space-2);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.insight-card__label {
+  font-size: var(--fs-micro); font-weight: 700; letter-spacing: .02em;
+  text-transform: uppercase; color: var(--text-muted);
+  display: flex; align-items: center; gap: var(--space-2);
+}
+.insight-card__value { font-size: var(--fs-h3); font-weight: 800; font-family: var(--font-display); }
+.insight-card__sub { font-size: var(--fs-caption); color: var(--text-muted); }
+
+.insight-score-bar {
+  height: 8px; border-radius: var(--radius-pill); overflow: hidden;
+  background: var(--color-surface); box-shadow: var(--nm-inset-sm);
+}
+.insight-score-bar__fill { height: 100%; border-radius: var(--radius-pill); }
+.insight-score-bar__fill--good { background: var(--accent-success); }
+.insight-score-bar__fill--moderate { background: var(--accent-warning); }
+.insight-score-bar__fill--bad { background: var(--accent-danger); }
+
+.insight-card--advice { grid-column: 1 / -1; }
+.insight-card--top5 { grid-column: 1 / -1; }
+.insight-top5-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-2) 0; font-size: var(--fs-caption);
+  border-bottom: 1px solid var(--color-divider);
+}
+.insight-top5-row:last-child { border-bottom: none; }
+.insight-top5-row__rank {
+  width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0;
+  background: var(--color-surface); box-shadow: var(--nm-raised-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--fs-micro); font-weight: 700; color: var(--accent-primary);
+  margin-right: var(--space-2);
+}
+
+.no-data-state {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--space-2); padding: var(--space-6) var(--space-4);
+  color: var(--text-muted); text-align: center;
+}
+.no-data-state__icon { font-size: 32px; opacity: .5; }
+
+.month-selector button[disabled] { opacity: .35; pointer-events: none; }
+
+.summary-toggle-row { display: flex; gap: var(--space-2); margin-bottom: var(--space-4); }
+.summary-toggle-row button {
+  flex: 1; padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md); font-size: var(--fs-caption); font-weight: 600;
+  color: var(--text-muted); background: var(--color-surface-sunken); box-shadow: var(--nm-inset-sm);
+}
+.summary-toggle-row button[aria-selected="true"] { color: var(--accent-primary); box-shadow: var(--nm-raised-sm); background: var(--color-surface); }
+
+.search-field {
+  display: flex; align-items: center; gap: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  box-shadow: var(--nm-inset-sm);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.search-field input { flex: 1; font-size: var(--fs-body); }
+
+.top-cat-row {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+.top-cat-row__bar-track {
+  flex: 1; height: 8px; border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken); box-shadow: var(--nm-inset-sm);
+  overflow: hidden;
+}
+.top-cat-row__bar-fill { height: 100%; border-radius: var(--radius-pill); background: var(--accent-primary); }
+/* ==========================================================================
+   KPI SECTION (Dashboard hero/bento redesign)
+   Scoped entirely under .kpi-* — does not touch .stat-grid/.stat-card,
+   which Expense Summary's Highest/Lowest block still uses.
+   ========================================================================== */
+
+.kpi-grid { display: flex; flex-direction: column; gap: var(--space-5); margin-bottom: var(--space-5); }
+
+.kpi-row-primary { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-5); }
+.kpi-row-compact { display: grid; grid-template-columns: repeat(4, 1fr); align-items: stretch; gap: var(--space-4); }
+@media (max-width: 900px) { .kpi-row-compact { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .kpi-row-compact { grid-template-columns: 1fr; } .kpi-row-primary { flex-direction: column; } }
+
+.kpi-card {
+  position: relative;
+  border-radius: 24px;
+  padding: var(--space-5);
+  background: linear-gradient(165deg,
+    color-mix(in srgb, var(--color-surface) 88%, transparent),
+    color-mix(in srgb, var(--color-surface) 85%, transparent));
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .06), inset 0 1px 0 color-mix(in srgb, white 25%, transparent);
+  border: 1px solid color-mix(in srgb, white 40%, transparent);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 168px;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.kpi-card > * { position: relative; z-index: 2; }
+.kpi-card--hero { flex: 1 1 60%; min-width: 280px; min-height: 240px; }
+.kpi-card--medium { flex: 1 1 34%; min-width: 220px; min-height: 240px; }
+.kpi-card--compact { min-height: 176px; padding: var(--space-4); border-radius: 20px; }
+
+.kpi-card__top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: var(--space-3); }
+
+.kpi-icon {
+  width: 52px; height: 52px; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  background: color-mix(in srgb, var(--kpi-icon-color, var(--accent-primary)) 16%, transparent);
+  color: var(--kpi-icon-color, var(--accent-primary));
+  flex-shrink: 0;
+}
+.kpi-icon .material-symbols-rounded { font-size: 24px; }
+.kpi-card--compact .kpi-icon { width: 42px; height: 42px; border-radius: 13px; }
+.kpi-card--compact .kpi-icon .material-symbols-rounded { font-size: 20px; }
+
+.kpi-corner-badge {
+  width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.kpi-corner-badge--good { background: color-mix(in srgb, var(--accent-success) 18%, transparent); color: var(--accent-success); }
+.kpi-corner-badge--bad { background: color-mix(in srgb, var(--accent-danger) 16%, transparent); color: var(--accent-danger); }
+.kpi-corner-badge--neutral { background: color-mix(in srgb, var(--text-muted) 16%, transparent); color: var(--text-muted); }
+
+.kpi-card__label {
+  font-size: var(--fs-micro); font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--text-muted); margin-bottom: var(--space-2);
+}
+.kpi-card__value {
+  font-family: var(--font-display); font-weight: 800; font-size: 2.1rem;
+  line-height: 1.05; margin-bottom: var(--space-2);
+}
+.kpi-card--hero .kpi-card__value { font-size: clamp(2.1rem, 4vw, 2.75rem); }
+.kpi-card__value--sm { font-size: var(--fs-h3); }
+
+.kpi-pill {
+  display: inline-flex; align-items: center; gap: 2px;
+  font-size: var(--fs-micro); font-weight: 700;
+  padding: 2px 8px; border-radius: var(--radius-pill);
+  margin-right: 6px; white-space: nowrap;
+}
+.kpi-pill--good { background: color-mix(in srgb, var(--accent-success) 16%, transparent); color: var(--accent-success); }
+.kpi-pill--bad { background: color-mix(in srgb, var(--accent-danger) 14%, transparent); color: var(--accent-danger); }
+
+.kpi-card__compare { display: flex; align-items: center; flex-wrap: wrap; font-size: var(--fs-caption); color: var(--text-muted); margin-bottom: var(--space-3); }
+.kpi-card__compare--sm { font-size: var(--fs-micro); margin-bottom: var(--space-2); }
+
+.kpi-card__foot { padding-top: var(--space-2); }
+.kpi-card__foot-label { display: block; font-size: var(--fs-micro); color: var(--text-muted); }
+.kpi-card__foot-value { font-weight: 700; font-size: var(--fs-body); }
+.kpi-card__foot-value small { font-weight: 500; color: var(--text-muted); }
+
+.kpi-spark {
+  display: block;
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  width: 100%; height: 48px;
+  z-index: 1;
+  margin: 0; padding: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent, black 30%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 30%);
+}
+.kpi-card--hero .kpi-spark,
+.kpi-card--medium .kpi-spark { height: 90px; }
+.kpi-card--compact .kpi-spark { height: 52px; }
+
+/* Only the expense list scrolls */
+
+#summaryListContainer {
+    max-height: 420px;   /* Adjust as needed */
+    overflow-y: auto;
+    padding-right: 6px;
+}
+/* ==========================================================================
+   DASHBOARD REDESIGN ADDITIONS
+   Header, Expense Trend, Wallet Allocation legend, Recent Transactions,
+   AI Insights. Purely additive — existing rules above are untouched.
+   ========================================================================== */
+
+/* ---- Header: greeting + controls ---- */
+.dash-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.dash-header__greeting { font-size: var(--fs-h3); line-height: 1.2; }
+.dash-header__subtitle { margin-top: 1px; font-size: var(--fs-micro); color: var(--text-muted); }
+.dash-header__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Month Selector / Owner Filter / Add Expense — fixed 48px compact controls,
+   scoped to the header only (global .btn / .field__control / .month-selector
+   sizing elsewhere in the app is untouched). */
+.dash-header .month-selector {
+  height: 48px;
+  margin-bottom: 0;
+  padding: 0 var(--space-3);
+  top: var(--space-2);
+}
+.dash-header #ownerFilter {
+  height: 48px;
+  padding: 0 var(--space-3);
+}
+.dash-header__quick-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  gap: 6px;
+  padding: 0 var(--space-4);
+  white-space: nowrap;
+  border-radius: var(--radius-pill);
+}
+.dash-header__quick-btn .material-symbols-rounded { font-size: 18px; }
+
+@media (max-width: 640px) {
+  .dash-header { flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+  .dash-header__controls { width: 100%; gap: var(--space-2); }
+  .dash-header .month-selector { padding: 0 var(--space-2); }
+  .dash-header #ownerFilter { padding: 0 var(--space-2); }
+  .dash-header__quick-btn { flex: 1 1 auto; justify-content: center; padding: 0 var(--space-3); }
+}
+
+.chart-card__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
+.chart-card__badge {
+  font-size: var(--fs-micro); font-weight: 700; color: var(--text-muted);
+  background: var(--color-surface-sunken); box-shadow: var(--nm-inset-sm);
+  padding: 4px 12px; border-radius: var(--radius-pill);
+}
+
+/* ---- Two-column rows: Wallet Allocation / Top Categories,
+   Recent Transactions / AI Insights ---- */
+.dash-row-2col {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+@media (min-width: 900px) { .dash-row-2col { grid-template-columns: 1.1fr 1fr; } }
+
+/* ---- Wallet Allocation legend (total + per-account breakdown) ---- */
+.allocation-legend { margin-top: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); }
+.allocation-legend__total {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding-bottom: var(--space-3); margin-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-divider);
+}
+.allocation-legend__total-value { font-family: var(--font-display); font-weight: 800; font-size: var(--fs-h2); }
+.allocation-legend__total-label { font-size: var(--fs-micro); color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; }
+.allocation-legend__row { display: flex; align-items: center; gap: var(--space-2); font-size: var(--fs-caption); }
+.allocation-legend__dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.allocation-legend__label { flex: 1; color: var(--text-secondary); }
+.allocation-legend__value { font-weight: 700; }
+.allocation-legend__pct { color: var(--text-muted); width: 38px; text-align: right; }
+
+/* ---- AI Insights panel — reuses the existing (previously unused)
+   .insight-item / .insight-item__icon rules above as row + icon, scoped
+   under #aiInsightsList so nothing else is affected. ---- */
+#aiInsightsList .insight-item { padding: var(--space-3) 0; border-bottom: 1px solid var(--color-divider); }
+#aiInsightsList .insight-item:last-child { border-bottom: none; }
+#aiInsightsList .insight-item__text { flex: 1; font-size: var(--fs-caption); color: var(--text-secondary); line-height: 1.4; }
+
+/* ---- Recent Transactions: reuses .timeline-item — tighten row padding
+   slightly since it now sits in a smaller card rather than a full section. ---- */
+#recentTransactionsList .timeline-item { padding: var(--space-2) 0; }
+
+/* ==========================================================================
+   PREMIUM FINTECH PASS — 2026 refresh
+   Purely additive / overriding-by-specificity: nothing above is edited or
+   removed, no IDs/classes touched by JS are renamed. Covers:
+   1) Expense Trend chart integration + sizing
+   2) Expense Summary Highest/Lowest cards -> full-card background graph
+   3) KPI hero/medium cards -> full-bleed background graph
+   4) General spacing / hover / empty-state polish
+   ========================================================================== */
+
+/* ---- 2) Expense Summary: Highest/Lowest as background-graph cards ---- */
+#expenseSummarySection .stat-card--spark {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  min-height: 104px;
+  justify-content: flex-end;
+  gap: 3px;
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #expenseSummarySection .stat-card--spark:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--nm-raised-md);
+  }
+}
+#expenseSummarySection .stat-card__spark {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+#expenseSummarySection .stat-card__spark .kpi-spark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: .16;
+  mask-image: linear-gradient(to top, transparent, black 40%);
+  -webkit-mask-image: linear-gradient(to top, transparent, black 40%);
+}
+#expenseSummarySection .stat-card--spark .stat-card__icon {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 1;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+#expenseSummarySection .stat-card__icon.material-symbols-rounded { font-size: 15px; }
+#expenseSummarySection .stat-card--spark-danger .stat-card__icon {
+  background: color-mix(in srgb, var(--accent-danger) 16%, transparent);
+  color: var(--accent-danger);
+}
+#expenseSummarySection .stat-card--spark-success .stat-card__icon {
+  background: color-mix(in srgb, var(--accent-success) 16%, transparent);
+  color: var(--accent-success);
+}
+#expenseSummarySection .stat-card--spark .stat-card__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#expenseSummarySection .stat-card--spark .stat-card__label {
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+#expenseSummarySection .stat-card--spark .stat-card__value {
+  font-size: var(--fs-h2);
+  font-weight: 800;
+}
+
+/* ---- 3) KPI hero/medium cards: full-bleed background graph ----
+   Overrides the bottom-anchored 90px sparkline (kept as-is for compact
+   cards) with an edge-to-edge, low-opacity Stripe/Revolut-style backdrop. */
+.kpi-card--hero .kpi-spark,
+.kpi-card--medium .kpi-spark {
+  top: 0;
+  height: 100%;
+  opacity: .12;
+  mask-image: linear-gradient(to top, transparent, black 8%, black 92%, transparent);
+  -webkit-mask-image: linear-gradient(to top, transparent, black 8%, black 92%, transparent);
+}
+
+/* Icon removed from the top-left of every KPI card — the trend badge (top
+   right) is now the only thing in .kpi-card__top. */
+.kpi-card__top { justify-content: flex-end; }
+
+/* ---- 4) General polish: whitespace, hover, empty states ---- */
+.kpi-card,
+.chart-card,
+#expenseSummarySection .stat-card--spark {
+  transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+
+.no-data-state {
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface-sunken) 60%, transparent);
+  border: 1px dashed var(--color-divider-strong);
+}
+
+.chart-card__badge { font-variant-numeric: tabular-nums; }
+
+/* ==========================================================================
+   PASS 2 — trend chart removed, icons removed, Expense Summary redesign,
+   Ignore Rent/Wifi toggle. Additive/overriding only, same scoping rules as
+   the pass above (dashboard-only classes touched freely; shared classes
+   like .stat-card/.timeline-item touched only under #expenseSummarySection).
+   ========================================================================== */
+
+/* ---- Ignore Rent/Wifi mini toggle (header) ---- */
+.mini-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 48px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-surface) 88%, white 12%);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+  border: 1px solid color-mix(in srgb, white 40%, transparent);
+  cursor: pointer;
+  user-select: none;
+}
+.mini-toggle input { position: absolute; opacity: 0; width: 0; height: 0; }
+.mini-toggle__track {
+  position: relative;
+  width: 34px; height: 20px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  box-shadow: var(--nm-inset-sm);
+  transition: background var(--dur-base) var(--ease-out);
+  flex-shrink: 0;
+}
+.mini-toggle__thumb {
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: var(--nm-raised-sm);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+.mini-toggle input:checked ~ .mini-toggle__track { background: var(--accent-primary); }
+.mini-toggle input:checked ~ .mini-toggle__track .mini-toggle__thumb { transform: translateX(14px); }
+.mini-toggle input:focus-visible ~ .mini-toggle__track { box-shadow: var(--nm-inset-sm), 0 0 0 2px var(--accent-primary); }
+.mini-toggle__label { font-size: var(--fs-caption); font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .mini-toggle { padding: 0 var(--space-2); }
+  .mini-toggle__label { display: none; } /* icon+switch only on small screens */
+}
+
+/* ---- Expense Summary: complete redesign ----
+   Card-within-card layout, modern segmented control, pill search, and
+   avatar-led list rows. Everything here is scoped under
+   #expenseSummarySection so shared classes (.stat-card, .timeline-item,
+   .search-field) are untouched everywhere else in the app. ---- */
+
+#expenseSummarySection .collapsible__body > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Search — larger, softer, with a focus glow instead of a plain inset */
+#expenseSummarySection .search-field {
+  border-radius: var(--radius-pill);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: 0;
+  transition: box-shadow var(--dur-base) var(--ease-out);
+}
+#expenseSummarySection .search-field:focus-within {
+  box-shadow: var(--nm-inset-sm), 0 0 0 2px color-mix(in srgb, var(--accent-primary) 45%, transparent);
+}
+#expenseSummarySection .search-field span { opacity: .6; }
+
+/* Segmented control instead of two plain buttons */
+#expenseSummarySection .summary-toggle-row {
+  margin-bottom: 0;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  box-shadow: var(--nm-inset-sm);
+}
+#expenseSummarySection .summary-toggle-row button {
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+  background: transparent;
+  transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+#expenseSummarySection .summary-toggle-row button[aria-selected="true"] {
+  background: var(--color-surface);
+  box-shadow: var(--nm-raised-sm);
+  color: var(--accent-primary);
+}
+
+/* Highest/Lowest spark cards get a touch more breathing room in the new layout */
+#expenseSummarySection .stat-grid--spark { margin-bottom: 0 !important; gap: var(--space-3); }
+
+/* List — each row reads as its own soft card instead of a flat divided list */
+#expenseSummarySection #summaryListContainer {
+  max-height: 440px;
+  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+#expenseSummarySection .timeline-group { margin-bottom: 0; }
+#expenseSummarySection .timeline-group__date {
+  padding: 0 var(--space-1);
+  margin-bottom: var(--space-2);
+}
+#expenseSummarySection .timeline-group .timeline-item + .timeline-item { margin-top: var(--space-2); }
+
+#expenseSummarySection .timeline-item {
+  border-bottom: none;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--nm-flat);
+  padding: var(--space-3) var(--space-3);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #expenseSummarySection .timeline-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--nm-raised-sm);
+  }
+}
+#expenseSummarySection .timeline-item__icon {
+  width: 38px; height: 38px;
+  border-radius: 12px;
+  background: var(--color-surface-sunken);
+  box-shadow: var(--nm-inset-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  #expenseSummarySection #summaryListContainer { max-height: 380px; }
+}
